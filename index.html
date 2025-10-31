@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TextEdit AI</title>
+<style>
+:root { color-scheme: light dark; }
+body {
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Mono",monospace;
+  background:var(--bg,#f5f5f7);
+  color:var(--fg,#000);
+}
+@media (prefers-color-scheme: dark) {
+  body {background:#1e1e1e;color:#fff;}
+  #window {background:#2a2a2a;box-shadow:0 0 20px rgba(255,255,255,0.1);}
+  #toolbar {background:#333;border-bottom:1px solid #555;}
+  textarea {background:#1e1e1e;color:#fff;}
+}
+#window {
+  max-width:900px;
+  margin:40px auto;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 0 20px rgba(0,0,0,0.2);
+  background:white;
+}
+#titlebar {
+  display:flex;
+  align-items:center;
+  height:28px;
+  background:#e0e0e0;
+  padding:0 10px;
+}
+.btn {
+  width:12px;height:12px;border-radius:50%;margin-right:6px;
+}
+.red{background:#ff5f57;}
+.yellow{background:#ffbd2e;}
+.green{background:#28c840;}
+#toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:6px 10px;
+  background:#f1f1f1;
+  border-bottom:1px solid #ddd;
+  flex-wrap: wrap;
+  gap:6px;
+}
+button {
+  border:none;
+  background:#007aff;
+  color:white;
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:13px;
+}
+button:hover {background:#0060df;}
+textarea {
+  width:100%;
+  min-height:500px;
+  border:none;
+  outline:none;
+  resize:none;
+  padding:16px;
+  font-size:15px;
+  font-family:"SF Mono",monospace;
+  box-sizing:border-box;
+}
+</style>
+</head>
+<body>
+
+<div id="window">
+  <div id="titlebar">
+    <div class="btn red"></div>
+    <div class="btn yellow"></div>
+    <div class="btn green"></div>
+  </div>
+  <div id="toolbar">
+    <div>📝 TextEdit AI</div>
+    <div>
+      <button id="newBtn">Nový</button>
+      <button id="previewBtn">Zobrazit náhled</button>
+      <button id="downloadBtn">Stáhnout jako index.html</button>
+    </div>
+  </div>
+  <textarea id="editor" placeholder="Začni psát svůj index.html zde..."></textarea>
+</div>
+
+<script>
+const editor = document.getElementById('editor');
+editor.value = localStorage.getItem('textedit_ai') || '';
+setInterval(()=>localStorage.setItem('textedit_ai', editor.value), 1500);
+
+document.getElementById('newBtn').addEventListener('click', ()=>{
+  if(confirm('Opravdu vytvořit nový dokument?')) {
+    editor.value='';
+    localStorage.removeItem('textedit_ai');
+  }
+});
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  const text = editor.value;
+  const file = new Blob([text], {type: 'text/html'});
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'index.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('previewBtn').addEventListener('click', ()=>{
+  const newWindow = window.open();
+  newWindow.document.open();
+  newWindow.document.write(editor.value);
+  newWindow.document.close();
+});
+</script>
+
+</body>
+</html>
